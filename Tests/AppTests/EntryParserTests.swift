@@ -37,6 +37,9 @@ import Testing
         #expect(spoken("milk, 2 eggs and bread") == ["Milk|", "Eggs|2", "Bread|"])
         #expect(spoken("milk, eggs, and bread") == ["Milk|", "Eggs|", "Bread|"])
         #expect(spoken("mac and cheese") == ["Mac and cheese|"])
+        #expect(spoken("1,5 kg mac and cheese") == ["Mac and cheese|1,5 kg"])
+        let noted = EntryParser.spokenEntries(in: "milk, tahini (roasted and salted)").map(\.note)
+        #expect(noted == ["", "roasted and salted"])
     }
 
     @Test func aTrailingMultiplierIsTheQuantity() {
