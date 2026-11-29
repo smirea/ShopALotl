@@ -32,6 +32,13 @@ import Testing
         #expect(parsed("milk,2 eggs") == ["Milk||", "Eggs|2|"])
     }
 
+    @Test func aSpokenListSplitsItsLastAndOnlyWhenCommasMarkItAsAList() {
+        let spoken = { (text: String) in EntryParser.spokenEntries(in: text).map { [$0.name, $0.quantity].joined(separator: "|") } }
+        #expect(spoken("milk, 2 eggs and bread") == ["Milk|", "Eggs|2", "Bread|"])
+        #expect(spoken("milk, eggs, and bread") == ["Milk|", "Eggs|", "Bread|"])
+        #expect(spoken("mac and cheese") == ["Mac and cheese|"])
+    }
+
     @Test func aTrailingMultiplierIsTheQuantity() {
         #expect(parsed("eggs x12") == ["Eggs|12|"])
         #expect(parsed("Eggs ×12") == ["Eggs|12|"])

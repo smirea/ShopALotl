@@ -6,6 +6,8 @@ import Observation
 final class AppModel {
     private(set) var current: ListModel
     @ObservationIgnored private let store: LocalStore
+    /// Bumped by `shopalotl://add`, such as from the Quick Add control, so the screen focuses the add field.
+    private(set) var addRequests = 0
     /// A list a link asked for before it synced here, such as one A Better Me just created, with when it was asked.
     @ObservationIgnored private var pending: (id: String, at: Date)?
 
@@ -35,6 +37,12 @@ final class AppModel {
             pending = nil
             open(listID)
         }
+    }
+
+    /// Opens the add field, on the named list when one is given and exists.
+    func requestAdd(on listID: String?) {
+        if let listID { open(listID) }
+        addRequests += 1
     }
 
     /// Called when the lists change, so a linked list that just synced opens.

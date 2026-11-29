@@ -4,8 +4,14 @@ import WidgetKit
 
 @main
 struct ShopALotlWidgets: WidgetBundle {
+    init() {
+        Intents.store = WidgetStore.shared
+    }
+
     var body: some Widget {
         ListWidget()
+        QuickAddControl()
+        StapleControl()
     }
 }
 

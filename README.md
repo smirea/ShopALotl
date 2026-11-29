@@ -8,6 +8,8 @@ An offline-first shopping list for iOS and macOS, built for one owner. Adding, c
 - **Sorted by aisle.** A new item files itself under its aisle. The catalog knows common groceries, the on-device model (Apple Intelligence) files the rest, and a correction you make sticks for that name on every list.
 - **It learns your staples.** Items you buy on a rhythm show up as one-tap chips above the add bar when they are due.
 - **Several lists.** A shopping list sorts by aisle in the order you set for that store. A plain list, such as a packing list, keeps the order you add things in.
+- **Siri, Shortcuts, and Control Center.** "Add to ShopALotl", then "milk, 2 eggs and bread", adds three items; check off, remove, and "what's on my Groceries" work the same way. Control Center has Quick Add and a one-tap staple.
+- **Other apps.** The owner's other apps read and change lists over the server (`docs/api.md`).
 - **Synced.** Your data lives in a SQLite file on the device and syncs through one Cloudflare Worker at `https://shopalotl.stf.lol`.
 
 ## Run it

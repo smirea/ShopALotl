@@ -49,6 +49,9 @@
             isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
             membershipExceptions = (
                 Assets.xcassets,
+                Intents/ControlIntents.swift,
+                Intents/IntentEntities.swift,
+                Intents/IntentStore.swift,
                 Logic/Catalog.swift,
                 Logic/Categorizer.swift,
                 Logic/Edits.swift,

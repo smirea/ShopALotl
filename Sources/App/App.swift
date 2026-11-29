@@ -13,6 +13,8 @@ struct ShopALotlApp: App {
         AppGroup.adoptStandardDefaults()
         let store = LocalStore()
         let app = AppModel(store: store)
+        Intents.store = store
+        Intents.quickAdd = { app.requestAdd(on: nil) }
         _store = State(initialValue: store)
         _app = State(initialValue: app)
         #if canImport(FoundationModels)
@@ -55,14 +57,23 @@ struct ShopALotlApp: App {
                 // The catalog's global accent alone left controls blue on iOS 27, so the tint is set here too.
                 .tint(Color("AccentColor"))
                 // `shopalotl://list?id=<listId>` opens a list, as A Better Me links to the one it just added to.
+                // `shopalotl://add` (with an optional `?list=<listId>`) opens the add field, for the Quick Add control.
                 .onOpenURL { url in
-                    guard url.host() == "list",
-                          let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "id" })?.value
-                    else { return }
-                    app.openLinked(id)
+                    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+                    switch url.host() {
+                    case "list":
+                        if let id = query.first(where: { $0.name == "id" })?.value { app.openLinked(id) }
+                    case "add":
+                        app.requestAdd(on: query.first(where: { $0.name == "list" })?.value)
+                    default:
+                        break
+                    }
                 }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { store.refreshFromOtherProcesses() }
+                    guard phase == .active else { return }
+                    store.refreshFromOtherProcesses()
+                    // Siri matches spoken list and item names against what was indexed here.
+                    ShopALotlShortcuts.updateAppShortcutParameters()
                 }
         }
     }

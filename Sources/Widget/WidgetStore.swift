@@ -1,7 +1,9 @@
 import Foundation
+import GRDB
 import notify
 import os
 import SyncEngine
+import WidgetKit
 
 /// The widget's side of the shared database: what to draw, and a check that syncs at once.
 @MainActor
@@ -75,11 +77,27 @@ final class WidgetStore {
         let last = AppGroup.defaults.object(forKey: Self.syncedAtKey) as? Date ?? .distantPast
         guard Date.now.timeIntervalSince(last) > Self.staleAfter, let client = open()?.client else { return }
         AppGroup.defaults.set(Date.now, forKey: Self.syncedAtKey)
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await client.sync() }
-            group.addTask { try? await Task.sleep(for: .seconds(5)) }
-            await group.next()
-            group.cancelAll()
-        }
+        await Intents.atMost(.seconds(5)) { await client.sync() }
+    }
+}
+
+/// The extension's side of the App Intents, such as the Staple control's add.
+extension WidgetStore: IntentStore {
+    func read<T>(_ body: (Database) throws -> T) throws -> T {
+        guard let database = open()?.database else { throw IntentFailure.notReady }
+        return try database.pool.read(body)
+    }
+
+    func commit<T>(_ body: (Database) throws -> T) throws -> T {
+        guard let database = open()?.database else { throw IntentFailure.notReady }
+        return try database.pool.write(body)
+    }
+
+    func didWrite() async {
+        notify_post(AppGroup.changedNotification)
+        WidgetCenter.shared.reloadTimelines(ofKind: AppGroup.widgetKind)
+        guard let client = open()?.client else { return }
+        AppGroup.defaults.set(Date.now, forKey: Self.syncedAtKey)
+        await Intents.atMost(.seconds(5)) { await client.sync() }
     }
 }
