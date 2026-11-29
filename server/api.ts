@@ -1,10 +1,10 @@
 import { withBearer } from "sync-engine/core";
 import type { Config } from "./config";
-import { SPACE_ROUTES } from "./add-items";
+import { SPACE_ROUTES } from "./items-api";
 import { FEEDBACK_ROUTE, feedbackAnswer, fileFeedbackIssue } from "./feedback";
 
 /**
- * `engine` is the space behind `POST /api/sync`, `GET /api/live`, and the other apps' routes (`add-items.ts`),
+ * `engine` is the space behind `POST /api/sync`, `GET /api/live`, and the other apps' routes (`items-api.ts`),
  * reached only after the owner check, with the `/api` prefix already stripped. The Worker forwards to its Durable Object, the Bun server runs a space
  * in-process. `Upgraded` is what a host answers once it has taken over the socket (Bun returns nothing after
  * `server.upgrade`); the Worker always has a Response.

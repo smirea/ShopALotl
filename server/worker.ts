@@ -1,7 +1,7 @@
 import type { DurableObjectNamespace, DurableObjectState } from "@cloudflare/workers-types";
 import { durableDriver, SpaceObject } from "sync-engine/cloudflare";
 import type { SqlDriver } from "sync-engine/core";
-import { handleSpaceRoute, isSpaceRoute } from "./add-items";
+import { handleSpaceRoute, isSpaceRoute } from "./items-api";
 import { handle } from "./api";
 import { parseConfig, type Config, type Settings } from "./config";
 import { schema } from "./schema";

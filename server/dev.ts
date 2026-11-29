@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { bunSqlite } from "sync-engine/bun-sqlite";
 import { createSpace, handleSync, LIVE_PROTOCOL } from "sync-engine/core";
-import { handleSpaceRoute, isSpaceRoute } from "./add-items";
+import { handleSpaceRoute, isSpaceRoute } from "./items-api";
 import { handle } from "./api";
 import { parseConfig } from "./config";
 import env from "./env";
@@ -24,8 +24,8 @@ space.migrate();
 const server = Bun.serve({
   development: config.environment === "development",
   port: env.API_PORT,
-  fetch: (request, server) =>
-    handle<undefined>(request, {
+  fetch: (original, server) =>
+    handle<undefined>(original, {
       config,
       async engine(request) {
         if (request.headers.get("upgrade")?.toLowerCase() === "websocket") {
@@ -35,7 +35,8 @@ const server = Bun.serve({
             ?.split(",")
             .some((protocol) => protocol.trim() === LIVE_PROTOCOL);
           const headers = offered ? { "Sec-WebSocket-Protocol": LIVE_PROTOCOL } : undefined;
-          if (server.upgrade(request, { headers, data: undefined })) return undefined;
+          // Bun upgrades only the request it was handed, not the copy `handle` made without the `/api` prefix.
+          if (server.upgrade(original, { headers, data: undefined })) return undefined;
           return Response.json(
             { ok: false, error: "Expected a WebSocket upgrade" },
             { status: 400 },
