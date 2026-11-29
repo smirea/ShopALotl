@@ -13,8 +13,19 @@ struct ItemChange: Equatable, Sendable {
     var isEmpty: Bool { rows.isEmpty }
 }
 
-/// Item writes over a database connection, shared by the app's verbs and the widget's check.
+/// Item writes over a database connection, shared by the app's verbs, the widget's check, and the App Intents, which
+/// run in whichever process the system picks.
 enum ItemWrites {
+    static func add(_ db: Database, _ entries: [Entry], to listID: String, at now: Date, change: inout ItemChange) throws {
+        for entry in entries {
+            try apply(db, ItemID(listID: listID, key: entry.key), to: &change) { Edits.added(entry, to: listID, existing: $0, at: now) }
+        }
+    }
+
+    static func remove(_ db: Database, _ id: ItemID, change: inout ItemChange) throws {
+        try apply(db, id, to: &change) { $0.flatMap(Edits.removed) }
+    }
+
     static func toggle(_ db: Database, _ id: ItemID, at now: Date) throws -> ItemChange {
         var change = ItemChange()
         try apply(db, id, to: &change) { $0.map { Edits.toggled($0, at: now) } }

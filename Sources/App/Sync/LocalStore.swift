@@ -58,19 +58,26 @@ final class LocalStore {
         }
     }
 
+    /// One sync now, for an intent that must send its change before the system suspends the app.
+    func syncNow() async {
+        await client.sync()
+    }
+
     /// Re-reads every observed query. Observations see only this process's writes, so this picks up the widget's.
     func refreshFromOtherProcesses() {
         write { try $0.notifyChanges(in: .fullDatabase) }
     }
 
     #if os(iOS)
-    /// Redraws the widget a moment after a change to the rows it shows, once for a burst of writes.
+    /// Redraws the widget a moment after a change to the rows it shows, once for a burst of writes, and re-indexes the
+    /// list and item names Siri matches spoken names against.
     func reloadWidget() {
         widgetReload?.cancel()
         widgetReload = Task {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
             WidgetCenter.shared.reloadTimelines(ofKind: AppGroup.widgetKind)
+            ShopALotlShortcuts.updateAppShortcutParameters()
         }
     }
 

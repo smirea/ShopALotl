@@ -63,7 +63,7 @@
 
 # Other apps
 
-- The owner's other apps add items over the server, not app to app: A Better Me adds a recipe's ingredients. `server/add-items.ts` serves `GET /api/lists` (switcher order, with the first list before it has a row, and each list's needed count) and `POST /api/add-items` (`{ list: { id } | { name }, source: { app, id, title }, items: [{ name, quantity }] }`), inside the space so the rows sync like any other write and live clients are nudged.
+- The owner's other apps read and change lists over the server, not app to app: A Better Me adds a recipe's ingredients. `server/items-api.ts` serves `GET /api/lists`, `GET /api/items`, `POST /api/add-items`, `POST /api/update-items` (check, uncheck, rename, amount, note), and `POST /api/remove-items` (optionally only one source's add), inside the space so the rows sync like any other write and live clients are nudged. `docs/api.md` is the reference; keep it current with the routes. Each write is the edit the app makes for the same gesture (`Edits`), ported to TypeScript.
 - No setup and no accounts, the same paradigm as ProcrastiMate's `procrastimate-link`: at every launch the iOS app writes `{ "apiURL", "token" }` with its owner token to the generic password `shopalotl-link` (account `default`) in `FNYFHG5SV7.com.stefan.shared` (`SharedLink`). Another app of the team reads it, so it talks to whichever build was installed last: a simulator's Debug build points it at the local server.
 - Adds dedupe by `NameKey`, ported to `server/name-key.ts` with the Swift cases: names that share a key are one item, an item already needed keeps its amount and gains the source, and a remembered (off or checked) item comes back needed as `Edits.added` brings it back.
 - `items.sources` is `[{ app, id, title }]`, what put the item on the list. A row shows the first source's app icon at its trailing edge, and the editor lists them under Added From. Typing an item back onto the list clears them. The apps' icons are bundled (`SourceIcon`, `SourceABetterMe` in the asset catalog); an unknown app shows a generic icon.
@@ -76,6 +76,14 @@
 - The build number is the upload's UTC time as `year.MMdd.HHmmss`. Raise `MARKETING_VERSION` in `Config/Base.xcconfig` only for a new version; the app and the widget share it, as App Store Connect requires.
 - The key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_B64`) and the app's production `API_URL` and `OWNER_TOKEN` reach the workflow as repository secrets through `bun run secrets:github`. Run it after changing any of them in env-manager `prod`.
 - App Store Connect refuses an upload that calls a required-reason API missing from `Sources/App/PrivacyInfo.xcprivacy`. The app's one is `UserDefaults`. Add the entry in the same change as the first call to another (file timestamps, disk space, boot time).
+
+# App Intents
+
+- `Sources/App/Intents` holds Siri, Shortcuts, and Control Center: Add Items (free text through `EntryParser.spokenEntries`, so "milk, 2 eggs and bread" is three items), Check Off Item, Remove Item, Show List, Add Staple, and Quick Add, with lists and items as `AppEntity`s. `ShopALotlShortcuts` holds the App Shortcuts phrases; Siri asks for the items, since a phrase can hold only entities. A list left out is the open list (`Intents.defaultListID`).
+- The system runs an intent in the app or in the widget extension, so each writes through `Intents.store`, which each process registers at launch: the app its `LocalStore` (screens redraw at once), the extension `WidgetStore` (posts `AppGroup.changedNotification`). Both reload the widget and send the change before returning, since the system may suspend the process right after.
+- `IntentStore.swift`, `IntentEntities.swift`, and `ControlIntents.swift` are also in the `Widget` exception set, because the controls (`Sources/Widget/Controls.swift`) need them; the rest is app-only. Quick Add asks for the foreground (`supportedModes`), so it runs in the app: an `OpenURLIntent` returned from the extension opened nothing. `shopalotl://add` opens the add field too.
+- A snippet view is archived to draw in another process, so a `ForEach` in one needs Encodable ids (`ItemID` is not).
+- To try them in a simulator, run each from the Shortcuts app's ShopALotl page; Siri voice cannot be driven there.
 
 # Widget
 

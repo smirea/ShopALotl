@@ -4,7 +4,7 @@ import OSLog
 import Security
 
 /// The server and owner token, shared with the owner's other apps through the team's keychain access group, so A Better
-/// Me can add a recipe's ingredients to a list (`server/add-items.ts`) with no setup. The same paradigm as
+/// Me can add a recipe's ingredients to a list (`server/items-api.ts`, `docs/api.md`) with no setup. The same paradigm as
 /// ProcrastiMate's `procrastimate-link`: one generic password, service `shopalotl-link`, account `default`, whose data
 /// is `{ "apiURL": "…", "token": "…" }`. There is no sign-in, so it is written at every launch, which also points it
 /// at whichever build (local server or production) was installed last.

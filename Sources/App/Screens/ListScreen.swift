@@ -71,6 +71,7 @@ struct ListScreen: View {
         .sensoryFeedback(.selection, trigger: model.checkedCount)
         .onChange(of: model.listID) { text = "" }
         .onChange(of: lists.map(\.id)) { app.openPending() }
+        .onChange(of: app.addRequests) { isAdding = true }
         .feedback(self)
     }
 

@@ -5,11 +5,7 @@ import GRDB
 extension LocalStore {
     @discardableResult
     func add(_ entries: [Entry], to listID: String, at now: Date = .now) -> ItemChange {
-        change { db, change in
-            for entry in entries {
-                try ItemWrites.apply(db, ItemID(listID: listID, key: entry.key), to: &change) { Edits.added(entry, to: listID, existing: $0, at: now) }
-            }
-        }
+        change { db, change in try ItemWrites.add(db, entries, to: listID, at: now, change: &change) }
     }
 
     @discardableResult
@@ -19,7 +15,7 @@ extension LocalStore {
 
     @discardableResult
     func remove(_ id: ItemID) -> ItemChange {
-        change { db, change in try ItemWrites.apply(db, id, to: &change) { $0.flatMap(Edits.removed) } }
+        change { db, change in try ItemWrites.remove(db, id, change: &change) }
     }
 
     /// Drops a remembered item, so it is no longer suggested.

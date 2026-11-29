@@ -21,6 +21,31 @@ enum EntryParser {
         segments(of: text).compactMap(entry)
     }
 
+    /// Text from Siri or Shortcuts reads as a sentence: "milk, 2 eggs and bread" is three items. An "and" in the last
+    /// entry splits only when separators already mark the text as a list, and never inside a note, so "mac and
+    /// cheese", "1,5 kg mac and cheese" and "tahini (roasted and salted)" each stay one item.
+    static func spokenEntries(in text: String) -> [Entry] {
+        var parts = segments(of: text)
+        guard parts.count > 1, let last = parts.popLast() else { return entries(in: text) }
+        return (parts + splitOnAnd(last)).compactMap(entry)
+    }
+
+    private static func splitOnAnd(_ segment: String) -> [String] {
+        var parts: [String] = []
+        var current: [Substring] = []
+        var depth = 0
+        for word in segment.split(separator: " ", omittingEmptySubsequences: false) {
+            if depth == 0, word.lowercased() == "and" {
+                parts.append(current.joined(separator: " "))
+                current = []
+                continue
+            }
+            depth = max(0, depth + word.count { $0 == "(" } - word.count { $0 == ")" })
+            current.append(word)
+        }
+        return parts + [current.joined(separator: " ")]
+    }
+
     /// Splits on commas, semicolons, and line breaks, except inside parentheses, where a note may hold them. A comma
     /// between digits at the start of an entry is a decimal comma: "1,5 kg potatoes" is one entry.
     private static func segments(of text: String) -> [String] {
