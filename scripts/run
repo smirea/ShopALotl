@@ -5,7 +5,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, 
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { parseDotenv } from "./lib.ts";
+import { envValues } from "./lib.ts";
 import { refreshOwnPackages } from "./own-packages.ts";
 
 const root = resolve(import.meta.dir, "..");
@@ -171,8 +171,7 @@ async function prepareEnvironment(target: Target) {
     }
     // Bun gives variables it already has precedence over a folder's .env files, and this script already loaded the
     // root .env with the main checkout's ports, so the server gets its own values explicitly.
-    const env = parseDotenv(readFileSync(join(root, "server/.env.local"), "utf8"));
-    if (!env.API_PORT) throw new Error("No API_PORT in server/.env.local. Run bun run env:generate.");
+    const env = envValues(undefined, ["API_PORT"]);
     if (await listening(env.API_PORT)) return;
     mkdirSync(dirname(serverPid), { recursive: true });
     const log = join(root, ".data", "server.log");

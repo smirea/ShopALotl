@@ -44,4 +44,4 @@ The Mac runs many jobs at once, and each booted simulator slows all of them. Cli
 ## After the merge
 
 - A push to `master` deploys the Worker after CI passes, so a server change is live once master's CI run for your merge is green.
-- A Worker secret goes on the Worker with `bun run secrets:push` after its `env-manager up`. If master's deploy already failed on `secrets verify`, `gh run rerun --failed <run>`, and report `merged` only once it succeeds.
+- A Worker secret goes on the Worker with `bun run secrets:push` after its `env-manager up`. If master's deploy already failed on `verify-secrets`, `gh run rerun --failed <run>`, and report `merged` only once it succeeds.

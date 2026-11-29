@@ -1,35 +1,27 @@
-/** What the repository scripts share: the dotenv and env-manager readers. No npm imports. */
+/** What the repository scripts share: the env-manager reader. No npm imports. */
 import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 
 export type Values = Record<string, string>;
 
-/** Empty values count as unset and are left out. */
-export function parseDotenv(text: string): Values {
-  const values: Values = {};
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
-    if (!match) continue;
-    const [, key, rest] = match as unknown as [string, string, string];
-    const quote = rest[0];
-    const quoted = (quote === '"' || quote === "'") && rest.indexOf(quote, 1) > 0;
-    const value = quoted
-      ? rest.slice(1, rest.indexOf(quote, 1))
-      : rest.replace(/(^|\s+)#.*$/, "").trim();
-    if (value) values[key] = value;
-  }
-  return values;
-}
-
-/** One environment's values, from the `.env.local` section of `env-manager print`. */
-export function readEnv(env: string): Values {
-  const result = spawnSync("env-manager", ["print", "shopalotl", "-e", env], { encoding: "utf8" });
-  const section = /^\.env\.local$([\s\S]*?)(?:^files$|(?![\s\S]))/m.exec(result.stdout ?? "")?.[1];
-  if (result.status !== 0 || section === undefined) {
+/**
+ * The project's values as env-manager resolves them: the local ones with `.env.override` on top, or a stored
+ * environment's when `env` names one. A name in `only` that has no value fails, naming it. Nothing here parses a
+ * values file: env-manager does the reading and hands over JSON.
+ */
+export function envValues(env?: string, only?: readonly string[]): Values {
+  const args = [
+    "values",
+    ...(env ? ["--env", env] : []),
+    ...(only ? ["--only", only.join(",")] : []),
+  ];
+  const result = spawnSync("env-manager", args, {
+    encoding: "utf8",
+    cwd: join(import.meta.dir, ".."),
+  });
+  if (result.status !== 0)
     throw new Error(
-      `env-manager print shopalotl -e ${env} failed. It needs this Mac's AWS credentials.`,
+      `env-manager ${args.join(" ")} failed: ${(result.stderr || String(result.error)).trim()}`,
     );
-  }
-  return parseDotenv(section);
+  return JSON.parse(result.stdout) as Values;
 }

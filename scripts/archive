@@ -54,7 +54,8 @@ cat > "$options" <<PLIST
 </plist>
 PLIST
 
-bun run env:ios
+# CI has no env-manager: the workflow's environment already holds the production settings.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then bun scripts/ios-env.ts; else bun run env:ios; fi
 
 bun scripts/own-packages.ts DerivedData/SourcePackages
 

@@ -43,6 +43,6 @@ The pre-commit hook, installed by `bun install`, runs them on what a commit chan
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Sources/App` | The SwiftUI app: `Logic` (pure rules), `Store` (writes and the list model), `Screens`, `Sync`                                                                   |
 | `server`      | The Worker, the local server, and `schema.ts`, the tables for both sides                                                                                        |
-| `scripts`     | `run` (launcher), `icons` (renders the icon from `docs/assets/icon.svg`), `archive` (the TestFlight build), `secrets.ts` (env-manager to Cloudflare and GitHub) |
+| `scripts`     | `run` (launcher), `icons` (renders the icon from `docs/assets/icon.svg`), `archive` (the TestFlight build), `ios-env.ts`, `testflight.ts`, `verify-secrets.ts` (they read their environment) |
 
 `AGENTS.md` covers the app's rules, sync, the environment, simulators, TestFlight, Feedback, and ProcrastiMate. Shake the phone to send feedback as an image, a GitHub issue, or a task in ProcrastiMate's `ShopALotl` project.

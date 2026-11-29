@@ -45,7 +45,7 @@
 - `server/api.ts` is the one fetch handler. `server/worker.ts` serves it on Cloudflare and `server/dev.ts` with Bun over `.data/<checkout>.sqlite`. `GET /status` is open, and everything under `/api` needs the owner token.
 - `./scripts/run` starts the local server for a simulator or Mac run when it is not running. `./scripts/run --stop` stops it. `bun run start:server` runs it in the foreground. Another project's server on `API_PORT` fails the run, since `GET /status` names the service.
 - A simulator or Mac Debug build syncs with the local server. A device build and every Release build sync with production, `https://shopalotl.stf.lol` (`Config/Base.xcconfig`). They need `Config/Env.xcconfig`, which `bun run env:ios` writes from env-manager `prod` and `./scripts/run` writes for a device when it is missing.
-- A push to `master` deploys the Worker after CI passes. `bun scripts/secrets.ts deploy` deploys from this Mac.
+- A push to `master` deploys the Worker after CI passes. `bun run deploy` deploys from this Mac.
 
 # Checks
 
@@ -58,7 +58,7 @@
 
 - The root `.env` is the env-manager schema of project `shopalotl`, with environments `dev` and `prod` in AWS. `env-manager gen --local` writes `Config/LocalSecrets.xcconfig` and `server/.env.local` from the schema defaults, which is all a worktree or CI needs.
 - Use the global `env-manager` for `env set`, `down`, and `up`; it has the AWS credentials. After adding a setting, set its value in each environment and run `env-manager up`, then `bun run secrets:push` for a Worker secret.
-- `scripts/secrets.ts` is the one bridge from env-manager to the Worker, GitHub, and the app's production build settings. It never prints a value.
+- env-manager is the one bridge to the Worker (`bun run secrets:push`), GitHub (`bun run secrets:github`), and the app's production build settings (`bun run env:ios`); `.env` names what each sync pushes. No script parses a secret: one that needs a value runs under `env-manager run` or asks `env-manager values` for JSON (`envValues` in `scripts/lib.ts`).
 - Secrets are optional in the schema, so offline generation works. `server/config.ts` lists what production requires in `REQUIRED_IN_PRODUCTION` and refuses to start without it.
 
 # Other apps
@@ -71,7 +71,7 @@
 
 # TestFlight
 
-- `.github/workflows/testflight.yml` uploads a build on every push to `master` that touches the app (`Sources`, `Config`, `App.xcodeproj`, `scripts/archive`, `scripts/secrets.ts`). It waits ten minutes so a burst of pushes uploads once, and a manual dispatch (`gh workflow run testflight.yml`) builds right away. The internal group `me` has every build, so the build shows in the TestFlight app once App Store Connect has processed it.
+- `.github/workflows/testflight.yml` uploads a build on every push to `master` that touches the app (`Sources`, `Config`, `App.xcodeproj`, `scripts/archive`, `scripts/ios-env.ts`). It waits ten minutes so a burst of pushes uploads once, and a manual dispatch (`gh workflow run testflight.yml`) builds right away. The internal group `me` has every build, so the build shows in the TestFlight app once App Store Connect has processed it.
 - `scripts/archive` archives Release unsigned, signs the app ad hoc with `Config/App.entitlements`, and lets the export sign it for distribution with the App Store Connect key. `bun run testflight` runs it on this Mac with the key from env-manager `prod`, and `bun run testflight --export-only` stops at `DerivedData/archive/export/App.ipa`.
 - The build number is the upload's UTC time as `year.MMdd.HHmmss`. Raise `MARKETING_VERSION` in `Config/Base.xcconfig` only for a new version; the app and the widget share it, as App Store Connect requires.
 - The key (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY_B64`) and the app's production `API_URL` and `OWNER_TOKEN` reach the workflow as repository secrets through `bun run secrets:github`. Run it after changing any of them in env-manager `prod`.
