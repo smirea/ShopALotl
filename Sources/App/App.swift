@@ -29,6 +29,8 @@ struct ShopALotlApp: App {
         #if canImport(UIKit)
         Feedback.enable()
         Feedback.pinned = ["ProcrastiMate"]
+        Feedback.procrastimateProject = "Feedback"
+        Feedback.procrastimateSection = "ShopALotl"
         Feedback.webhooks = [
             FeedbackWebhook(
                 name: "GitHub Issue",
