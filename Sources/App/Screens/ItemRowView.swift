@@ -38,14 +38,10 @@ struct ItemRowView: View {
                                         .multilineTextAlignment(.trailing)
                                 }
                                 if let inlineCategory {
-                                    HStack(spacing: 4) {
-                                        Image(systemName: inlineCategory.symbol)
-                                            .accessibilityHidden(true)
-                                        Text(inlineCategory.title)
-                                    }
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
+                                    AisleLabel(category: inlineCategory)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
                                 }
                             }
                         }
@@ -80,5 +76,21 @@ struct ItemRowView: View {
             }
         }
         .feedback(self)
+    }
+}
+
+/// Aisle title with its symbol on the right in a shared icon slot so multi-item headers and inline rows align.
+struct AisleLabel: View {
+    let category: Category
+
+    @ScaledMetric(relativeTo: .subheadline) private var iconWidth: CGFloat = 18
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(category.title)
+            Image(systemName: category.symbol)
+                .frame(width: iconWidth)
+                .accessibilityHidden(true)
+        }
     }
 }
