@@ -127,16 +127,13 @@ struct ListScreen: View {
         ZStack {
             HStack(spacing: 8) {
                 headerLine
-                HStack(spacing: 5) {
-                    Image(systemName: category.symbol)
-                    Text(category.title)
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .layoutPriority(1)
-                headerLine
+                AisleLabel(category: category)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .layoutPriority(1)
             }
+            .padding(.trailing, 16)
             .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
