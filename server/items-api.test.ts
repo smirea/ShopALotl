@@ -3,6 +3,8 @@ import { bunSqlite } from "sync-engine/bun-sqlite";
 import { createSpace } from "sync-engine/core";
 import {
   handleSpaceRoute,
+  readItems,
+  SHOPALOTL_SERVER_MIGRATION,
   type AddItemsRequest,
   type RemoveItemsRequest,
   type UpdateItemsRequest,
@@ -15,7 +17,7 @@ const dal = { app: "a-better-me", id: "r2", title: "Dal" };
 
 function setup() {
   const driver = bunSqlite(":memory:");
-  const space = createSpace(driver, schema);
+  const space = createSpace(driver, schema, { serverMigration: SHOPALOTL_SERVER_MIGRATION });
   space.migrate();
   const post = async (route: string, body: unknown, at = now) => {
     const request = new Request(`http://space/${route}`, { method: "POST", body: JSON.stringify(body) });
@@ -142,4 +144,44 @@ test("a remove with a source takes back only that source's add", async () => {
   expect(item("main/onion")).toMatchObject({ state: "needed", sources: [dal] });
   expect(item("main/rice")).toBeUndefined();
   expect(item("main/salt")).toMatchObject({ state: "needed" });
+});
+
+test("readItems preserves virtual main list, renamed main list, ordering, and hides off items", () => {
+  const { driver, space } = setup();
+  space.change((server) => {
+    server.put("items", "main/milk", {
+      list_id: "main",
+      name: "Milk",
+      state: "needed",
+      added_at: "2026-11-27T12:00:00.000Z",
+    });
+    server.put("items", "main/apples", {
+      list_id: "main",
+      name: "Apples",
+      state: "checked",
+      added_at: "2026-11-27T11:00:00.000Z",
+    });
+    server.put("items", "main/old", {
+      list_id: "main",
+      name: "Old",
+      state: "off",
+      added_at: "2026-11-27T10:00:00.000Z",
+    });
+  });
+
+  const virtual = readItems(driver, "main");
+  expect(virtual.list).toEqual({ id: "main", name: "Groceries" });
+  expect(virtual.items.map((item) => item.name)).toEqual(["Apples", "Milk"]);
+
+  space.change((server) =>
+    server.put("lists", "main", {
+      name: "Market",
+      grouping: "category",
+      category_order: "[]",
+      position: 0,
+      created_at: now.toISOString(),
+    }),
+  );
+  expect(readItems(driver, "main").list).toEqual({ id: "main", name: "Market" });
+  expect(() => readItems(driver, "missing")).toThrow("No such list");
 });

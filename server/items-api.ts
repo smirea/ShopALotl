@@ -1,4 +1,4 @@
-import type { Space, ServerWriter, SqlDriver, Values } from "sync-engine/core";
+import type { Row, ServerMigration, ServerWriter, Space, SqlDriver, Values } from "sync-engine/core";
 import { z } from "zod";
 import { nameKey } from "./name-key";
 import { itemSource, MAIN_LIST_ID, MAX_BOUGHT, MAX_SOURCES, type ItemSource } from "./schema";
@@ -143,10 +143,23 @@ export function readLists(driver: SqlDriver): ListSummary[] {
   return lists.map((list) => ({ ...list, needed: counts.get(list.id) ?? 0 }));
 }
 
+export const SHOPALOTL_SERVER_MIGRATION: ServerMigration = {
+  descriptor: "shopalotl-server-v1",
+  apply(driver) {
+    driver.exec(
+      "CREATE INDEX IF NOT EXISTS idx_items_list_active ON items (list_id, added_at, name) WHERE state != 'off'",
+    );
+    driver.exec(
+      "CREATE INDEX IF NOT EXISTS idx_items_needed_list ON items (list_id) WHERE state = 'needed'",
+    );
+  },
+};
+
 function findList(driver: SqlDriver, id: string): ListRef {
-  const found = readLists(driver).find((list) => list.id === id);
-  if (!found) throw new Refusal(404, "No such list");
-  return { id: found.id, name: found.name };
+  const row = driver.exec("SELECT id, name FROM lists WHERE id = ?", [id])[0];
+  if (row) return { id: String(row.id), name: String(row.name) };
+  if (id === MAIN_LIST_ID) return { id: MAIN_LIST_ID, name: MAIN_LIST_NAME };
+  throw new Refusal(404, "No such list");
 }
 
 function parseArray<T>(value: unknown, item: z.ZodType<T>): T[] {
@@ -158,11 +171,9 @@ function parseArray<T>(value: unknown, item: z.ZodType<T>): T[] {
   }
 }
 
-function readItem(driver: SqlDriver, id: string): ItemRow | null {
-  const row = driver.exec("SELECT * FROM items WHERE id = ?", [id])[0];
-  if (!row) return null;
+function decodeItemRow(row: Row): ItemRow {
   return {
-    id,
+    id: String(row.id),
     name: String(row.name),
     state: String(row.state),
     quantity: String(row.quantity),
@@ -171,6 +182,11 @@ function readItem(driver: SqlDriver, id: string): ItemRow | null {
     bought: parseArray(row.bought, z.string()),
     sources: parseArray(row.sources, itemSource),
   };
+}
+
+function readItem(driver: SqlDriver, id: string): ItemRow | null {
+  const row = driver.exec("SELECT * FROM items WHERE id = ?", [id])[0];
+  return row ? decodeItemRow(row) : null;
 }
 
 const toApiItem = (row: ItemRow): ApiItem => ({
@@ -185,10 +201,11 @@ const toApiItem = (row: ItemRow): ApiItem => ({
 /** What is on a list, needed and checked, in the order it was added: the order of a plain list in the app. */
 export function readItems(driver: SqlDriver, listId: string): { list: ListRef; items: ApiItem[] } {
   const list = findList(driver, listId);
-  const ids = driver
-    .exec("SELECT id FROM items WHERE list_id = ? AND state != 'off' ORDER BY added_at, name", [listId])
-    .map((row) => String(row.id));
-  return { list, items: ids.flatMap((id) => readItem(driver, id) ?? []).map(toApiItem) };
+  const rows = driver.exec(
+    "SELECT id, name, state, quantity, note, added_at, bought, sources FROM items WHERE list_id = ? AND state != 'off' ORDER BY added_at, name",
+    [listId],
+  );
+  return { list, items: rows.map((row) => toApiItem(decodeItemRow(row))) };
 }
 
 /**

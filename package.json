@@ -7,6 +7,7 @@
     "typecheck": "bun check",
     "lint": "oxlint --fix",
     "lint:ci": "oxlint",
+    "db:check": "bun scripts/db-check.ts",
     "schema:check": "bun scripts/generate.ts --check",
     "test": "bun test server",
     "build": "wrangler deploy --dry-run --outdir dist/worker",

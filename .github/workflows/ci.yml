@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: ["lint:ci", typecheck, test, build, "schema:check"]
+        task: ["lint:ci", "db:check", typecheck, test, build, "schema:check"]
     env:
       CI: "true"
       LEFTHOOK: "0"

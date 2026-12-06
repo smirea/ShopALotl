@@ -6,7 +6,7 @@ import { mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { bunSqlite } from "sync-engine/bun-sqlite";
 import { createSpace, handleSync, LIVE_PROTOCOL } from "sync-engine/core";
-import { handleSpaceRoute, isSpaceRoute } from "./items-api";
+import { handleSpaceRoute, isSpaceRoute, SHOPALOTL_SERVER_MIGRATION } from "./items-api";
 import { handle } from "./api";
 import { parseConfig } from "./config";
 import env from "./env";
@@ -18,7 +18,11 @@ mkdirSync(dirname(file), { recursive: true });
 
 const config = parseConfig(env);
 const driver = bunSqlite(file);
-const space = createSpace(driver, schema);
+let publishHead: ((head: number) => void) | null = null;
+const space = createSpace(driver, schema, {
+  serverMigration: SHOPALOTL_SERVER_MIGRATION,
+  onHead: (head) => publishHead?.(head),
+});
 space.migrate();
 
 const server = Bun.serve({
@@ -42,12 +46,9 @@ const server = Bun.serve({
             { status: 400 },
           );
         }
-        const before = space.head();
-        const response = isSpaceRoute(request)
+        return isSpaceRoute(request)
           ? await handleSpaceRoute(request, space, driver)
           : await handleSync(space, request);
-        if (space.head() > before) server.publish("live", JSON.stringify({ head: space.head() }));
-        return response;
       },
     }),
   websocket: {
@@ -57,5 +58,6 @@ const server = Bun.serve({
     },
   },
 });
+publishHead = (head) => server.publish("live", JSON.stringify({ head }));
 
 console.log(`Server running at ${server.url.href} over ${file}`);

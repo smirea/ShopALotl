@@ -28,6 +28,9 @@ pre-commit:
           - name: test
             glob: "*.{js,mjs,mts,ts,tsx,svelte,json}"
             run: unset $(git rev-parse --local-env-vars); bun run test
+          - name: db-check
+            glob: "{server/**,scripts/db-check.ts}"
+            run: bun run db:check
           # The app's logic tests run on the Mac with no simulator. The first run in a new worktree also compiles the package.
           - name: swift
             glob: "*.swift"
