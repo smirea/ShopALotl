@@ -31,6 +31,7 @@ export class Space extends SpaceObject<Env> {
     if (!isSpaceRoute(request)) return super.fetch(request);
     try {
       this.quota?.assertAdmitted();
+      this.ensureMigrated();
       return await handleSpaceRoute(request, this.space, this.driver);
     } catch (error) {
       if (isQuotaExceededError(error)) return quotaTrippedResponse(error);
