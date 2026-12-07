@@ -302,7 +302,7 @@
 
     "supports-color": ["supports-color@10.2.2", "", {}, "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="],
 
-    "sync-engine": ["sync-engine@github:smirea/sync-engine#845c66b", { "dependencies": { "drizzle-orm": "^0.45.1", "zod": "^4.1.13" }, "peerDependencies": { "@cloudflare/workers-types": "^4.20251011.0", "@sqlite.org/sqlite-wasm": "3.54.1-build1" }, "optionalPeers": ["@cloudflare/workers-types", "@sqlite.org/sqlite-wasm"], "hasInstallScript": true }, "smirea-sync-engine-845c66b", "sha512-+HkXMkoqruZnwKgVY3iJRucRM21PE7ZZwMql//SXzsPIVAzNDkN7wtlNbY2Yb8ngmUEyLrA55GXOg/YUR9X5vQ=="],
+    "sync-engine": ["sync-engine@github:smirea/sync-engine#14a543d", { "dependencies": { "drizzle-orm": "^0.45.1", "zod": "^4.1.13" }, "peerDependencies": { "@cloudflare/workers-types": "^4.20251011.0", "@sqlite.org/sqlite-wasm": "3.54.1-build1" }, "optionalPeers": ["@cloudflare/workers-types", "@sqlite.org/sqlite-wasm"], "hasInstallScript": true }, "smirea-sync-engine-14a543d", "sha512-+W13PZN+YyiXnZRqjjLbVUM31VcDK616Yevwg7IGpT5Ovfugevy2o5yOK1PsofLKOBxa9ATwd5u88mY9zUdrOg=="],
 
     "tslib": ["tslib@2.9.1", "", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 
