@@ -38,12 +38,15 @@ function checkPlans(driver: SqlDriver, label: string, checks: QueryCheck[]) {
   if (failures.length) throw new Error(`db:check failed:\n${failures.join("\n")}`);
 }
 
+/** A table the engine created before it keyed new tables without a rowid finds its key through the automatic index. */
+const byKey = (table: string) => new RegExp(`SEARCH ${table} USING (?:INDEX sqlite_autoindex_${table}_1|PRIMARY KEY)`, "i");
+
 const HOT_QUERIES: QueryCheck[] = [
   {
     name: "findList PK lookup",
     sql: "SELECT id, name FROM lists WHERE id = ?",
     params: ["main"],
-    mustInclude: [/SEARCH lists USING INDEX sqlite_autoindex_lists_1/i],
+    mustInclude: [byKey("lists")],
   },
   {
     name: "readItems active list ordered without temp sort",
@@ -61,7 +64,7 @@ const HOT_QUERIES: QueryCheck[] = [
     name: "readItem PK lookup",
     sql: "SELECT * FROM items WHERE id = ?",
     params: ["main/milk"],
-    mustInclude: [/SEARCH items USING INDEX sqlite_autoindex_items_1/i],
+    mustInclude: [byKey("items")],
   },
 ];
 
