@@ -106,7 +106,7 @@
 # ProcrastiMate
 
 - The repo's tasks live in the ProcrastiMate project `ShopALotl`. `procrastimate tasks ShopALotl` lists them.
-- The **ProcrastiMate** entry in the Feedback editor's Share menu posts the feedback as a task with the annotated image and `feedback.json` attached. It comes from the `com.stefan.shared` keychain group in `Config/App.entitlements`, where ProcrastiMate keeps its session while it is signed in on the same device. The simulator build is signed ad hoc so the group counts. Without ProcrastiMate signed in, the sheet says so.
+- The **ProcrastiMate** entry in the Feedback editor's Share menu hands the feedback directly to ProcrastiMate as a task with the annotated image and `feedback.json` attached, completely offline. It uses the `group.com.stefan.shared` App Group in `Config/App.entitlements`, where ProcrastiMate publishes its local projects while signed in and ingests incoming posts from the shared inbox. The simulator build is signed ad hoc so the group counts. Without ProcrastiMate signed in, the sheet says so.
 - `/task-orchestrator` works the project's tasks through `.agents/task-orchestrator.md`. After changing that file, run `~/code/ai-files/skills/task-orchestrator/scripts/check-config.ts`.
 
 # README

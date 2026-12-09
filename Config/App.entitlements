@@ -5,6 +5,7 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>group.com.stefan.shopalotl</string>
+		<string>group.com.stefan.shared</string>
 	</array>
 	<key>keychain-access-groups</key>
 	<array>
