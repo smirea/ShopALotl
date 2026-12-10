@@ -1,8 +1,8 @@
 import type { DurableObjectNamespace, DurableObjectState } from "@cloudflare/workers-types";
 import {
   createQuotaGate,
+  handleQuotaControl,
   isQuotaExceededError,
-  QUOTA_TRIP_PATH,
   quotaTrippedResponse,
   SpaceObject,
 } from "sync-engine/cloudflare";
@@ -64,12 +64,12 @@ export default {
     try {
       // Before routing, so a misconfigured deploy fails every request and logs the missing setting.
       const config = configOf(env);
-      const { pathname } = new URL(request.url);
-      if (request.method === "POST" && pathname === QUOTA_TRIP_PATH) {
-        const res = await owner(env).fetch(request);
-        if (res.ok) quotaGate.trip(new Date().toISOString().slice(0, 10));
-        return res;
-      }
+      const control = await handleQuotaControl(request, {
+        secret: config.quotaTripSecret,
+        forward: (req) => owner(env).fetch(req),
+        gate: quotaGate,
+      });
+      if (control) return control;
       return await handle(request, {
         config,
         async engine(req) {
