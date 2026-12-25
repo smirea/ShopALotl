@@ -35,7 +35,7 @@ bun run typecheck
 bun run lint      # oxlint fixes
 ```
 
-The pre-commit hook, installed by `bun install`, runs them on what a commit changes, and CI runs them again on every push.
+The hooks, installed by `bun install`, run them on what changed: `swift test` before a push, the rest before a commit. CI runs all but `swift test` again on every push.
 
 ## Where things are
 
